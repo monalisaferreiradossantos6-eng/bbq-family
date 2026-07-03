@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 BBQ Family — Commandes</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #1a1008;
+  color: #1a1008;
+  min-height: 100vh;
+  padding: 0 0 60px;
+  font-size: 17px;
+}
+.shell { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+
+/* ── Top bar ── */
+.top-bar {
+  background: #1a1008;
+  padding: 14px 16px 10px;
+  text-align: center;
+  position: sticky; top: 0; z-index: 10;
+}
+.top-bar h1 { color: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.top-bar .who { color: #f97316; font-size: 14px; font-weight: 600; margin-top: 2px; min-height: 18px; }
+.dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #444; transition: all .2s; }
+.dot.done { background: #22c55e; }
+.dot.active { background: #f97316; transform: scale(1.3); }
+
+/* ── Screens ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── Cards ── */
+.scard { background: #fff; border-radius: 18px; padding: 20px; margin-top: 14px; }
+.scard-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.scard-sub { font-size: 15px; color: #78716c; margin-bottom: 14px; line-height: 1.5; }
+
+/* ── Fields ── */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 700; color: #78716c; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .06em; }
+.field input, .field select {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid #e7e5e0; border-radius: 11px;
+  font-size: 16px; background: #fafaf9; color: #1a1008; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  appearance: none; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
+.field textarea {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid #e7e5e0; border-radius: 11px;
+  font-size: 16px; background: #fafaf9; color: #1a1008; outline: none;
+  resize: vertical; min-height: 80px; font-family: inherit;
+  transition: border-color .15s;
+}
+.field textarea:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
+
+/* ── Companion blocks ── */
+.comp-block { background: #fafaf9; border: 1.5px solid #e7e5e0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.comp-block .comp-label { font-size: 13px; font-weight: 700; color: #f97316; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.comp-row-fields { display: flex; gap: 8px; }
+
+/* ── Counter ── */
+.counter-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.counter-row span { font-size: 16px; color: #44403c; }
+.counter-ctrl { display: flex; align-items: center; gap: 10px; }
+.cc-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1.5px solid #e7e5e0; background: #fafaf9;
+  cursor: pointer; font-size: 20px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: #44403c; transition: all .15s;
+}
+.cc-btn:hover { background: #f97316; color: #fff; border-color: #f97316; }
+.cc-val { font-size: 20px; font-weight: 700; min-width: 24px; text-align: center; }
+
+/* ── Menu cards ── */
+.menu-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.menu-card {
+  border: 2px solid #e7e5e0; border-radius: 14px;
+  padding: 14px 16px; cursor: pointer; transition: all .15s;
+  background: #fafaf9; user-select: none;
+}
+.menu-card:hover { border-color: #f97316; background: #fff7ed; }
+.menu-card.selected { border-color: #f97316; background: #fff7ed; }
+.menu-card .mc-header { display: flex; align-items: center; justify-content: space-between; }
+.menu-card .mc-name { font-size: 16px; font-weight: 700; color: #1a1008; display: flex; align-items: center; gap: 8px; }
+.menu-card .mc-radio {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid #d6d3ce; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; flex-shrink: 0;
+}
+.menu-card.selected .mc-radio { border-color: #f97316; background: #f97316; }
+.menu-card.selected .mc-radio::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+.menu-card .mc-detail { font-size: 14px; color: #78716c; margin-top: 5px; line-height: 1.5; }
+
+/* ── Choice items ── */
+.choice-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.choice-item {
+  border: 1.5px solid #e7e5e0; border-radius: 12px;
+  padding: 13px 14px; cursor: pointer; transition: all .15s;
+  background: #fafaf9; display: flex; align-items: center; justify-content: space-between;
+  user-select: none;
+}
+.choice-item:hover { border-color: #f97316; background: #fff7ed; }
+.choice-item.selected { border-color: #f97316; background: #fff7ed; }
+.choice-item .ci-name { font-size: 16px; font-weight: 500; color: #1a1008; display: flex; align-items: center; gap: 8px; }
+.check-box {
+  width: 24px; height: 24px; border-radius: 6px;
+  border: 1.5px solid #d6d3ce; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; transition: all .15s; flex-shrink: 0; color: #fff;
+}
+.choice-item.selected .check-box { background: #f97316; border-color: #f97316; }
+
+/* ── Oui/Non ── */
+.yesno-row { display: flex; gap: 10px; margin-top: 8px; }
+.yn-btn {
+  flex: 1; padding: 14px; border: 2px solid #e7e5e0; border-radius: 12px;
+  background: #fafaf9; font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: all .15s; color: #44403c;
+}
+.yn-btn:hover { border-color: #f97316; }
+.yn-btn.selected-yes { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+.yn-btn.selected-no  { border-color: #e85d5d; background: #fff0f0; color: #c0392b; }
+
+/* ── Buttons ── */
+.btn-row { display: flex; gap: 10px; margin-top: 20px; }
+.btn-primary {
+  flex: 1; padding: 15px; background: #f97316; color: #fff;
+  border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: background .15s;
+}
+.btn-primary:hover { background: #ea6c0a; }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn-back {
+  padding: 15px 18px; background: #f5f5f0; color: #44403c;
+  border: none; border-radius: 12px; font-size: 16px; font-weight: 600;
+  cursor: pointer;
+}
+.btn-back:hover { background: #ebe9e4; }
+
+/* ── Récap ── */
+.recap-person { background: #fff; border-radius: 18px; padding: 18px 20px; margin-top: 14px; }
+.recap-name { font-size: 17px; font-weight: 700; color: #f97316; margin-bottom: 4px; }
+.recap-age { font-size: 14px; color: #78716c; margin-bottom: 12px; }
+.recap-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 9px 0; border-bottom: 1px solid #f5f5f0; font-size: 15px; gap: 8px;
+}
+.recap-row:last-child { border-bottom: none; }
+.recap-row .rlabel { color: #78716c; font-size: 13px; flex-shrink: 0; padding-top: 1px; }
+.recap-row .rval { font-weight: 600; color: #1a1008; text-align: right; }
+.edit-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 12px; padding: 8px 16px;
+  background: #fff7ed; color: #c2410c;
+  border: 1px solid #fed7aa; border-radius: 8px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.edit-btn:hover { background: #ffedd5; }
+
+/* ── Confirmation ── */
+.ok-wrap {
+  text-align: center; padding: 40px 20px;
+  background: linear-gradient(135deg, #1a1008 0%, #2d1f0a 100%);
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ok-circle { width: 90px; height: 90px; background: #dcfce7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 44px; box-shadow: 0 0 30px rgba(34,197,94,.3); }
+.ok-title { color: #fff; font-size: 24px; font-weight: 800; margin-bottom: 12px; line-height: 1.3; }
+.ok-msg { color: #f97316; font-size: 17px; line-height: 1.6; margin-bottom: 20px; font-weight: 500; }
+.ok-sub { color: #a8956b; font-size: 14px; line-height: 1.6; margin-bottom: 30px; }
+.ok-church { background: rgba(255,255,255,.08); border-radius: 14px; padding: 14px 20px; margin-bottom: 24px; }
+.ok-church p { color: #fff; font-size: 14px; font-weight: 600; }
+.ok-church span { color: #a8956b; font-size: 13px; }
+
+/* ── Welcome ── */
+.welcome-card { background: #292110; border-radius: 20px; padding: 28px 24px; margin-top: 16px; text-align: center; }
+.welcome-card .big-emoji { font-size: 52px; margin-bottom: 14px; }
+.welcome-card h2 { color: #fff; font-size: 24px; font-weight: 800; margin-bottom: 10px; }
+.welcome-card p { color: #a8956b; font-size: 16px; line-height: 1.6; margin-bottom: 8px; }
+.welcome-card .date-line { color: #f97316; font-size: 17px; font-weight: 800; margin-bottom: 20px; }
+.cloture-banner {
+  background: #fff3cd; border: 1.5px solid #ffc107; border-radius: 12px;
+  padding: 12px 16px; margin-bottom: 20px; text-align: center;
+}
+.cloture-banner p { color: #856404; font-size: 14px; font-weight: 600; line-height: 1.5; }
+
+/* ── Admin ── */
+.atab-row { display: flex; gap: 0; background: #fff; border-radius: 12px; padding: 4px; margin-top: 14px; }
+.atab { flex: 1; padding: 10px; border: none; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.atab.on { background: #f97316; color: #fff; }
+.atab.off { background: transparent; color: #78716c; }
+
+/* ── Admin link ── */
+.admin-link { text-align: center; margin-top: 20px; }
+.admin-link a { font-size: 13px; color: #78716c; text-decoration: none; }
+.admin-link a:hover { color: #f97316; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #1a1008; color: #fff; padding: 12px 24px;
+  border-radius: 10px; font-size: 14px; z-index: 999;
+  display: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,.3);
+  max-width: 90vw; white-space: normal; text-align: center;
+}
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: sp .65s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.required-star { color: #f97316; margin-left: 3px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>🔥 BBQ Family — Commandes pour le 11/07/2026<br>Église le Rocher de Longwy</h1>
+  <div class="who" id="top-who"></div>
+  <div class="dots" id="dots"></div>
+</div>
+
+<div class="shell">
+
+  <!-- ACCUEIL -->
+  <div class="screen active" id="s0">
+    <div class="welcome-card">
+      <div class="big-emoji">🍗🌭🥗</div>
+      <h2>Bienvenue au BBQ Family !</h2>
+      <p>Passez votre commande en quelques clics pour qu'on prépare exactement ce qu'il faut</p>
+      <div class="date-line">le <strong>11/07/2026</strong> 🔥</div>
+      <div class="cloture-banner">
+        <p>⏰ Les commandes seront clôturées le<br><strong>8 juillet 2026 à 13h00</strong></p>
+      </div>
+      <button class="btn-primary" onclick="go(1)" style="width:100%;font-size:17px;padding:16px">Commencer ma commande →</button>
+    </div>
+    <div class="admin-link"><a href="#" onclick="go('admin-login');return false">🔧 Accès organisateurs</a></div>
+  </div>
+
+  <!-- IDENTITÉ -->
+  <div class="screen" id="s1">
+    <div class="scard">
+      <div class="scard-title">👤 Qui êtes-vous ?</div>
+      <div class="scard-sub">Champ obligatoire pour enregistrer votre commande.</div>
+      <div class="field">
+        <label>Votre prénom <span class="required-star">*</span></label>
+        <input type="text" id="main-name" placeholder="Ex : Sophie" autocomplete="given-name">
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">👥 Vous venez à plusieurs ?</div>
+      <div class="scard-sub">Ajoutez vos accompagnateurs. Leur prénom et profil sont obligatoires.</div>
+      <div class="counter-row">
+        <span>Nombre d'accompagnateurs :</span>
+        <div class="counter-ctrl">
+          <button class="cc-btn" onclick="chComp(-1)">−</button>
+          <span class="cc-val" id="comp-count">0</span>
+          <button class="cc-btn" onclick="chComp(1)">+</button>
+        </div>
+      </div>
+      <div id="comp-names"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="go(0)">← Retour</button>
+      <button class="btn-primary" onclick="nextIdentity()">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- COMMANDE -->
+  <div class="screen" id="s2">
+    <div id="order-form"></div>
+    <div class="btn-row" id="order-btns"></div>
+  </div>
+
+  <!-- RÉCAPITULATIF -->
+  <div class="screen" id="s3">
+    <div class="scard" style="margin-top:14px">
+      <div class="scard-title">📋 Récapitulatif</div>
+      <div class="scard-sub">Vérifiez chaque commande. Vous pouvez encore modifier avant de confirmer.</div>
+    </div>
+    <div id="recap-content"></div>
+    <div class="btn-row">
+      <button class="btn-primary" id="confirm-btn" onclick="confirmAll()">✅ Confirmer toutes les commandes</button>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION -->
+  <div class="screen" id="s4">
+    <div class="ok-wrap">
+      <div class="ok-circle">🎉</div>
+      <div class="ok-title" id="ok-title">C'est bon, votre commande est passée !</div>
+      <div class="ok-msg" id="ok-msg"></div>
+      <div class="ok-church">
+        <p>📍 Église le Rocher de Longwy</p>
+        <span>Rendez-vous le 11 juillet 2026 🔥</span>
+      </div>
+      <div class="ok-sub">Merci de votre confiance.<br>À très vite !<br><br><strong style="color:#f97316">— L'Équipe EDS</strong></div>
+      <button class="btn-primary" onclick="resetAll()" style="width:100%;font-size:16px;padding:15px;margin-top:10px">
+        Faire une autre commande
+      </button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div class="screen" id="sadmin-login">
+    <div class="scard" style="margin-top:20px">
+      <div class="scard-title">🔧 Accès organisateurs</div>
+      <div class="scard-sub">Entrez le code d'accès pour consulter les commandes.</div>
+      <div class="field">
+        <label>Code d'accès</label>
+        <input type="password" id="admin-pwd" placeholder="••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+      <div id="pwd-err" style="color:#dc2626;font-size:14px;display:none;margin-bottom:8px">Code incorrect.</div>
+      <button class="btn-primary" onclick="adminLogin()" style="width:100%">Accéder →</button>
+    </div>
+    <div class="admin-link"><a href="#" onclick="go(0);return false">← Retour à l'accueil</a></div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="screen" id="sadmin">
+    <div class="scard" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between">
+      <div class="scard-title" style="margin-bottom:0">📊 Tableau de bord</div>
+      <button onclick="loadAdmin()" style="font-size:13px;padding:7px 14px;border:1px solid #e7e5e0;border-radius:8px;background:#fafaf9;cursor:pointer;font-weight:600">🔄 Actualiser</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
+      <div class="scard" style="margin-top:0;text-align:center"><div style="font-size:26px;font-weight:800;color:#f97316" id="st-cmd">—</div><div style="font-size:12px;color:#78716c">Commandes</div></div>
+      <div class="scard" style="margin-top:0;text-align:center"><div style="font-size:26px;font-weight:800;color:#f97316" id="st-ppl">—</div><div style="font-size:12px;color:#78716c">Personnes</div></div>
+      <div class="scard" style="margin-top:0;text-align:center"><div style="font-size:26px;font-weight:800;color:#f97316" id="st-tarte">—</div><div style="font-size:12px;color:#78716c">Parts de tarte</div></div>
+    </div>
+    <div class="atab-row">
+      <button class="atab on" onclick="swTab('at-totals',this)">Totaux</button>
+      <button class="atab off" onclick="swTab('at-orders',this)">Par personne</button>
+    </div>
+    <div id="at-totals" style="margin-top:4px"></div>
+    <div id="at-orders" style="display:none;margin-top:4px"></div>
+    <div class="admin-link" style="margin-top:20px"><a href="#" onclick="go(0);return false">← Retour à l'accueil</a></div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Le token Airtable et le code admin ne sont plus stockés ici.
+// Ils vivent côté serveur (variables d'environnement Netlify) et sont
+// utilisés par les fonctions /.netlify/functions/submit-order et /get-orders.
+// Le code admin saisi par l'utilisateur est simplement transmis au serveur
+// pour vérification (voir adminLogin / loadAdmin plus bas).
+let ADMIN_CODE_INPUT = '';
+
+const MENUS = [
+  { id: 'Chicken', label: '🍗 Menu Chicken', detail: 'Poulet grillé + Salade' },
+  { id: 'Merguez', label: '🌭 Menu Merguez', detail: 'Merguez + Salade' },
+  { id: 'Royal',   label: '👑 Menu Royal',   detail: 'Poulet + Merguez + Salade' },
+  { id: 'Vegé',    label: '🥗 Menu Végé',    detail: 'Salade uniquement' },
+];
+const ACCOMPAGNEMENTS = [
+  { id: 'Pain',  label: '🥖 Pain' },
+  { id: 'Chips', label: '🥔 Chips' },
+];
+const BOISSONS = [
+  { id: 'Eau',     label: '💧 Eau' },
+  { id: 'Coca',    label: '🥤 Coca' },
+  { id: 'Ice Tea', label: '🍵 Ice Tea' },
+  { id: 'Oasis',   label: '🍊 Oasis' },
+];
+
+let people = [];
+let compCount = 0;
+let currentPerson = 0;
+let editingPerson = -1;
+
+/* ── Navigation ── */
+const ALL_SCREENS = ['s0','s1','s2','s3','s4','sadmin-login','sadmin'];
+function go(id) {
+  const sid = typeof id === 'number' ? 's'+id : 's'+id;
+  ALL_SCREENS.forEach(s => document.getElementById(s).classList.remove('active'));
+  document.getElementById(sid).classList.add('active');
+  window.scrollTo(0, 0);
+  updateTopBar();
+}
+
+function updateTopBar() {
+  const active = ALL_SCREENS.find(s => document.getElementById(s).classList.contains('active'));
+  const topWho = document.getElementById('top-who');
+  const dotsEl = document.getElementById('dots');
+  if (active === 's2' && people[currentPerson]) {
+    topWho.textContent = 'Commande de ' + people[currentPerson].name;
+  } else if (active === 's3') {
+    topWho.textContent = 'Récapitulatif';
+  } else {
+    topWho.textContent = '';
+  }
+  if (people.length > 0 && (active === 's2' || active === 's3')) {
+    const total = people.length + 1;
+    const cur = active === 's3' ? people.length : currentPerson;
+    dotsEl.innerHTML = Array.from({length: total}, (_,i) =>
+      `<div class="dot ${i < cur ? 'done' : i === cur ? 'active' : ''}"></div>`
+    ).join('');
+  } else {
+    dotsEl.innerHTML = '';
+  }
+}
+
+/* ── Identité ── */
+function chComp(d) {
+  compCount = Math.max(0, compCount + d);
+  document.getElementById('comp-count').textContent = compCount;
+  renderCompFields();
+}
+
+function renderCompFields() {
+  const box = document.getElementById('comp-names');
+  if (!compCount) { box.innerHTML = ''; return; }
+  const mainName = document.getElementById('main-name').value.trim().toLowerCase();
+  let h = '';
+  for (let i = 0; i < compCount; i++) {
+    const prevName = document.getElementById('cn'+i)?.value || '';
+    const prevProf = document.getElementById('cp'+i)?.value || '';
+    h += `<div class="comp-block">
+      <div class="comp-label">Accompagnateur ${i+1}</div>
+      <div class="comp-row-fields">
+        <div class="field" style="margin:0;flex:2">
+          <label>Prénom <span class="required-star">*</span></label>
+          <input type="text" id="cn${i}" placeholder="Prénom" value="${prevName}" oninput="checkDuplicateName(${i})">
+        </div>
+        <div class="field" style="margin:0;flex:1">
+          <label>Profil <span class="required-star">*</span></label>
+          <select id="cp${i}">
+            <option value="" ${!prevProf?'selected':''}>—</option>
+            <option value="Adulte" ${prevProf==='Adulte'?'selected':''}>Adulte</option>
+            <option value="Enfant (- 8 ans)" ${prevProf==='Enfant (- 8 ans)'?'selected':''}>Enfant &lt; 8 ans</option>
+          </select>
+        </div>
+      </div>
+      <div id="dup-warn-${i}" style="color:#dc2626;font-size:13px;display:none;margin-top:6px">⚠️ Ce prénom est déjà utilisé, merci d'utiliser un prénom différent.</div>
+    </div>`;
+  }
+  box.innerHTML = h;
+}
+
+function checkDuplicateName(idx) {
+  const mainName = document.getElementById('main-name').value.trim().toLowerCase();
+  const val = document.getElementById('cn'+idx)?.value.trim().toLowerCase();
+  const warn = document.getElementById('dup-warn-'+idx);
+  // Vérifie doublon avec personne principale
+  let isDup = val && val === mainName;
+  // Vérifie doublon avec autres accompagnateurs
+  for (let i = 0; i < compCount; i++) {
+    if (i !== idx) {
+      const other = document.getElementById('cn'+i)?.value.trim().toLowerCase();
+      if (val && val === other) isDup = true;
+    }
+  }
+  if (warn) warn.style.display = isDup ? 'block' : 'none';
+}
+
+function nextIdentity() {
+  const mainName = document.getElementById('main-name').value.trim();
+  if (!mainName) { toast('Veuillez saisir votre prénom.'); return; }
+
+  const usedNames = [mainName.toLowerCase()];
+  const list = [{ name: mainName, profile: 'Adulte' }];
+
+  for (let i = 0; i < compCount; i++) {
+    const n = document.getElementById('cn'+i)?.value.trim();
+    const p = document.getElementById('cp'+i)?.value;
+    if (!n) { toast(`Veuillez saisir le prénom de l'accompagnateur ${i+1}.`); return; }
+    if (!p) { toast(`Veuillez choisir le profil de ${n}.`); return; }
+    if (usedNames.includes(n.toLowerCase())) {
+      toast(`Le prénom "${n}" est déjà utilisé. Chaque personne doit avoir un prénom différent.`); return;
+    }
+    usedNames.push(n.toLowerCase());
+    list.push({ name: n, profile: p });
+  }
+
+  people = list.map((l, idx) => people[idx]
+    ? { ...people[idx], name: l.name, profile: l.profile }
+    : { name: l.name, profile: l.profile, menu: null, accomp: [], _accompNone: false, boissons: [], tarte: null, allergie: '' }
+  );
+  currentPerson = 0;
+  startOrder(0);
+}
+
+/* ── Commande ── */
+function startOrder(idx) {
+  currentPerson = idx;
+  editingPerson = -1;
+  renderOrderForm(idx);
+  go(2);
+}
+
+function editOrder(idx) {
+  currentPerson = idx;
+  editingPerson = idx;
+  renderOrderForm(idx);
+  go(2);
+}
+
+function renderOrderForm(idx) {
+  const p = people[idx];
+
+  let html = `<div class="scard">
+    <div class="scard-title">🍽️ Menu <span class="required-star">*</span></div>
+    <div class="scard-sub">Choisissez un menu pour <strong>${p.name}</strong>${p.profile==='Enfant (- 8 ans)' ? ' <span style="background:#fef3c7;color:#92400e;font-size:12px;padding:2px 8px;border-radius:100px;font-weight:600">Enfant</span>' : ''}.</div>
+    <div class="menu-grid">`;
+  MENUS.forEach(m => {
+    const sel = p.menu === m.id;
+    html += `<div class="menu-card${sel?' selected':''}" id="mc-${m.id}" onclick="selectMenu('${m.id}')">
+      <div class="mc-header"><div class="mc-name">${m.label}</div><div class="mc-radio"></div></div>
+      <div class="mc-detail">${m.detail}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="scard">
+    <div class="scard-title">🥖 Accompagnement <span class="required-star">*</span></div>
+    <div class="scard-sub">Choisissez un ou plusieurs accompagnements, ou aucun.</div>
+    <div class="choice-list">`;
+  ACCOMPAGNEMENTS.forEach(a => {
+    const sel = p.accomp.includes(a.id);
+    html += `<div class="choice-item${sel?' selected':''}" id="ac-${a.id}" onclick="toggleAccomp('${a.id}')">
+      <div class="ci-name">${a.label}</div><div class="check-box">${sel?'✓':''}</div>
+    </div>`;
+  });
+  const aucun = p._accompNone;
+  html += `<div class="choice-item${aucun?' selected':''}" id="ac-aucun" onclick="selectAucun()">
+    <div class="ci-name">🚫 Aucun accompagnement</div><div class="check-box">${aucun?'✓':''}</div>
+  </div></div></div>`;
+
+  html += `<div class="scard">
+    <div class="scard-title">🥤 Boisson <span class="required-star">*</span></div>
+    <div class="scard-sub">Vous pouvez choisir plusieurs boissons.</div>
+    <div class="choice-list">`;
+  BOISSONS.forEach(b => {
+    const sel = p.boissons.includes(b.id);
+    html += `<div class="choice-item${sel?' selected':''}" id="bv-${b.id}" onclick="toggleBoisson('${b.id}')">
+      <div class="ci-name">${b.label}</div><div class="check-box">${sel?'✓':''}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="scard">
+    <div class="scard-title">🥧 Dessert <span class="required-star">*</span></div>
+    <div class="scard-sub">Une part de tarte — souhaitez-vous en avoir une ?</div>
+    <div class="yesno-row">
+      <button class="yn-btn${p.tarte===true?' selected-yes':''}" id="tarte-oui" onclick="selectTarte(true)">✅ Oui, une part !</button>
+      <button class="yn-btn${p.tarte===false?' selected-no':''}" id="tarte-non" onclick="selectTarte(false)">❌ Non merci</button>
+    </div>
+  </div>`;
+
+  html += `<div class="scard">
+    <div class="scard-title">⚠️ Allergie à signaler ?</div>
+    <div class="scard-sub">Optionnel — laissez vide si aucune allergie.</div>
+    <div class="field">
+      <textarea id="allergie" placeholder="Ex : allergie aux arachides…">${p.allergie||''}</textarea>
+    </div>
+  </div>`;
+
+  document.getElementById('order-form').innerHTML = html;
+
+  const isLast = idx === people.length - 1;
+  const isEdit = editingPerson >= 0;
+  const nextLabel = isEdit
+    ? '✅ Valider les modifications'
+    : isLast ? '📋 Voir le récapitulatif →'
+    : `Commande de ${people[idx+1].name} →`;
+
+  document.getElementById('order-btns').innerHTML = `
+    <button class="btn-back" onclick="${idx===0?'go(1)':`startOrder(${idx-1})`}">← Retour</button>
+    <button class="btn-primary" onclick="${isEdit?'finishEdit()':isLast?'goRecap()':`nextPerson(${idx})`}">${nextLabel}</button>`;
+}
+
+function selectMenu(id) {
+  people[currentPerson].menu = id;
+  MENUS.forEach(m => document.getElementById('mc-'+m.id)?.classList.toggle('selected', m.id===id));
+}
+
+function toggleAccomp(id) {
+  const p = people[currentPerson];
+  p._accompNone = false;
+  document.getElementById('ac-aucun')?.classList.remove('selected');
+  document.getElementById('ac-aucun').querySelector('.check-box').textContent = '';
+  const idx = p.accomp.indexOf(id);
+  if (idx >= 0) p.accomp.splice(idx, 1); else p.accomp.push(id);
+  const sel = p.accomp.includes(id);
+  document.getElementById('ac-'+id)?.classList.toggle('selected', sel);
+  document.getElementById('ac-'+id).querySelector('.check-box').textContent = sel ? '✓' : '';
+}
+
+function selectAucun() {
+  const p = people[currentPerson];
+  p.accomp = []; p._accompNone = true;
+  ACCOMPAGNEMENTS.forEach(a => {
+    document.getElementById('ac-'+a.id)?.classList.remove('selected');
+    document.getElementById('ac-'+a.id).querySelector('.check-box').textContent = '';
+  });
+  document.getElementById('ac-aucun')?.classList.add('selected');
+  document.getElementById('ac-aucun').querySelector('.check-box').textContent = '✓';
+}
+
+function toggleBoisson(id) {
+  const p = people[currentPerson];
+  const idx = p.boissons.indexOf(id);
+  if (idx >= 0) p.boissons.splice(idx, 1); else p.boissons.push(id);
+  const sel = p.boissons.includes(id);
+  document.getElementById('bv-'+id)?.classList.toggle('selected', sel);
+  document.getElementById('bv-'+id).querySelector('.check-box').textContent = sel ? '✓' : '';
+}
+
+function selectTarte(val) {
+  people[currentPerson].tarte = val;
+  document.getElementById('tarte-oui').className = 'yn-btn' + (val===true?' selected-yes':'');
+  document.getElementById('tarte-non').className = 'yn-btn' + (val===false?' selected-no':'');
+}
+
+function validateOrder(idx) {
+  const p = people[idx];
+  if (!p.menu) { toast('⚠️ Veuillez choisir un menu.'); return false; }
+  if (p.accomp.length === 0 && !p._accompNone) { toast('⚠️ Veuillez choisir un accompagnement (ou "Aucun").'); return false; }
+  if (p.boissons.length === 0) { toast('⚠️ Veuillez choisir au moins une boisson.'); return false; }
+  if (p.tarte === null) { toast('⚠️ Veuillez répondre à la question dessert.'); return false; }
+  return true;
+}
+
+function saveAllergie() {
+  people[currentPerson].allergie = document.getElementById('allergie')?.value.trim() || '';
+}
+
+function nextPerson(idx) {
+  saveAllergie();
+  if (!validateOrder(idx)) return;
+  startOrder(idx + 1);
+}
+
+function finishEdit() {
+  saveAllergie();
+  if (!validateOrder(currentPerson)) return;
+  editingPerson = -1;
+  goRecap();
+}
+
+function goRecap() {
+  saveAllergie();
+  if (!validateOrder(currentPerson)) return;
+  renderRecap();
+  go(3);
+}
+
+/* ── Récap ── */
+function renderRecap() {
+  let html = '';
+  people.forEach((p, idx) => {
+    const menuLabel = MENUS.find(m => m.id === p.menu)?.label || '—';
+    const accompLabel = p.accomp.length ? p.accomp.join(', ') : (p._accompNone ? 'Aucun' : '—');
+    const boissonsLabel = p.boissons.length ? p.boissons.join(', ') : '—';
+    const tarteLabel = p.tarte === true ? '✅ Oui' : p.tarte === false ? '❌ Non' : '—';
+    html += `<div class="recap-person">
+      <div class="recap-name">🧑 ${p.name}</div>
+      <div class="recap-age">${p.profile}</div>
+      <div class="recap-row"><span class="rlabel">Menu</span><span class="rval">${menuLabel}</span></div>
+      <div class="recap-row"><span class="rlabel">Accompagnement</span><span class="rval">${accompLabel}</span></div>
+      <div class="recap-row"><span class="rlabel">Boisson(s)</span><span class="rval">${boissonsLabel}</span></div>
+      <div class="recap-row"><span class="rlabel">Part de tarte</span><span class="rval">${tarteLabel}</span></div>
+      ${p.allergie ? `<div class="recap-row"><span class="rlabel">Allergie</span><span class="rval" style="color:#dc2626">⚠️ ${p.allergie}</span></div>` : ''}
+      <button class="edit-btn" onclick="editOrder(${idx})">✏️ Modifier la commande de ${p.name}</button>
+    </div>`;
+  });
+  document.getElementById('recap-content').innerHTML = html;
+}
+
+/* ── Envoi Airtable ── */
+async function confirmAll() {
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Envoi en cours…';
+  try {
+    for (const p of people) {
+      const fields = {
+        'Nom': p.name,
+        'Accompagnateurs': people.filter(x=>x!==p).map(x=>x.name).join(', '),
+        'Nombre de personnes': people.length,
+        'Date': new Date().toISOString(),
+        'Menu': p.menu || '',
+        'Accompagnement': p.accomp.length ? p.accomp.join(', ') : 'Aucun',
+        'Boissons': p.boissons.join(', '),
+        'Part de tarte': p.tarte ? 'Oui' : 'Non',
+        'Allergie': p.allergie || '',
+        'Profil': p.profile,
+      };
+      const res = await fetch('/.netlify/functions/submit-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields })
+      });
+      if (!res.ok) throw new Error('HTTP '+res.status);
+    }
+    // Message personnalisé
+    const firstName = people[0].name;
+    document.getElementById('ok-title').textContent = `C'est bon ${firstName}, votre commande est passée ! 🎉`;
+    document.getElementById('ok-msg').textContent =
+      `Nous nous retrouvons le 11 juillet 2026 pour le BBQ Family ! ${people.length > 1 ? `On a bien enregistré les commandes pour ${people.map(p=>p.name).join(', ')}.` : ''}`;
+    go(4);
+  } catch(e) {
+    toast('Erreur d\'envoi. Vérifiez votre connexion et réessayez.');
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✅ Confirmer toutes les commandes';
+  }
+}
+
+function resetAll() {
+  people = []; compCount = 0; currentPerson = 0; editingPerson = -1;
+  document.getElementById('main-name').value = '';
+  document.getElementById('comp-count').textContent = '0';
+  document.getElementById('comp-names').innerHTML = '';
+  go(0);
+}
+
+/* ── Admin ── */
+async function adminLogin() {
+  ADMIN_CODE_INPUT = document.getElementById('admin-pwd').value;
+  document.getElementById('pwd-err').style.display = 'none';
+  try {
+    // On tente un vrai appel : si le code est faux, le serveur répond 401.
+    await loadAdmin(true);
+    go('admin');
+  } catch (e) {
+    document.getElementById('pwd-err').style.display = 'block';
+  }
+}
+
+function swTab(id, btn) {
+  ['at-totals','at-orders'].forEach(t => document.getElementById(t).style.display = 'none');
+  document.querySelectorAll('.atab').forEach(b => b.className = 'atab off');
+  document.getElementById(id).style.display = 'block';
+  btn.className = 'atab on';
+}
+
+async function loadAdmin(isLoginCheck) {
+  document.getElementById('at-totals').innerHTML = '<div style="text-align:center;padding:2rem;color:#78716c;font-size:14px">Chargement…</div>';
+  document.getElementById('at-orders').innerHTML = '';
+  try {
+    const res = await fetch('/.netlify/functions/get-orders', {
+      headers: { 'x-admin-code': ADMIN_CODE_INPUT }
+    });
+    if (!res.ok) {
+      if (isLoginCheck) throw new Error('unauthorized');
+      throw new Error('HTTP '+res.status);
+    }
+    const data = await res.json();
+    const records = data.records || [];
+
+    const totalPeople = records.reduce((a,r)=>a+(parseInt(r.fields['Nombre de personnes'])||1),0);
+    const totalTartes = records.filter(r=>r.fields['Part de tarte']==='Oui').length;
+    document.getElementById('st-cmd').textContent  = records.length;
+    document.getElementById('st-ppl').textContent  = totalPeople;
+    document.getElementById('st-tarte').textContent = totalTartes;
+
+    const menuCount = {}; MENUS.forEach(m => menuCount[m.id] = 0);
+    records.forEach(r => { if(menuCount[r.fields['Menu']]!==undefined) menuCount[r.fields['Menu']]++; });
+    const accompCount = {}; ACCOMPAGNEMENTS.forEach(a => accompCount[a.id] = 0); accompCount['Aucun'] = 0;
+    records.forEach(r => {
+      const v = r.fields['Accompagnement']||'';
+      ACCOMPAGNEMENTS.forEach(a => { if(v.includes(a.id)) accompCount[a.id]++; });
+      if(v==='Aucun') accompCount['Aucun']++;
+    });
+    const boissCount = {}; BOISSONS.forEach(b => boissCount[b.id] = 0);
+    records.forEach(r => { const v = r.fields['Boissons']||''; BOISSONS.forEach(b => { if(v.includes(b.id)) boissCount[b.id]++; }); });
+    const enfants = records.filter(r=>r.fields['Profil']==='Enfant (- 8 ans)').length;
+    const adultes = records.filter(r=>r.fields['Profil']==='Adulte').length;
+
+    let tot = `<div class="scard" style="margin-top:10px"><div class="scard-title">🍽️ Menus</div>`;
+    MENUS.forEach(m => { tot += `<div class="recap-row"><span class="rlabel">${m.label}</span><span style="font-weight:700;color:#f97316">${menuCount[m.id]}</span></div>`; });
+    tot += `</div><div class="scard" style="margin-top:10px"><div class="scard-title">🥖 Accompagnements</div>`;
+    ACCOMPAGNEMENTS.forEach(a => { tot += `<div class="recap-row"><span class="rlabel">${a.label}</span><span style="font-weight:700;color:#f97316">${accompCount[a.id]}</span></div>`; });
+    tot += `<div class="recap-row"><span class="rlabel">🚫 Aucun</span><span style="font-weight:700;color:#f97316">${accompCount['Aucun']}</span></div></div>`;
+    tot += `<div class="scard" style="margin-top:10px"><div class="scard-title">🥤 Boissons</div>`;
+    BOISSONS.forEach(b => { tot += `<div class="recap-row"><span class="rlabel">${b.label}</span><span style="font-weight:700;color:#f97316">${boissCount[b.id]}</span></div>`; });
+    tot += `</div><div class="scard" style="margin-top:10px"><div class="scard-title">👥 Profils</div>
+      <div class="recap-row"><span class="rlabel">Adultes</span><span style="font-weight:700;color:#f97316">${adultes}</span></div>
+      <div class="recap-row"><span class="rlabel">Enfants (- 8 ans)</span><span style="font-weight:700;color:#f97316">${enfants}</span></div></div>`;
+    const allergies = records.filter(r=>r.fields['Allergie']);
+    if(allergies.length) {
+      tot += `<div class="scard" style="margin-top:10px;border:2px solid #fecaca"><div class="scard-title" style="color:#dc2626">⚠️ Allergies signalées</div>`;
+      allergies.forEach(r => { tot += `<div class="recap-row"><span class="rlabel">${r.fields['Nom']}</span><span class="rval" style="color:#dc2626">${r.fields['Allergie']}</span></div>`; });
+      tot += `</div>`;
+    }
+    document.getElementById('at-totals').innerHTML = tot;
+
+    let ord = '';
+    records.sort((a,b)=>new Date(b.createdTime)-new Date(a.createdTime));
+    records.forEach(r => {
+      const f = r.fields;
+      const dt = r.createdTime ? new Date(r.createdTime).toLocaleString('fr-FR') : '';
+      const menuLabel = MENUS.find(m=>m.id===f['Menu'])?.label || f['Menu'] || '—';
+      ord += `<div class="recap-person">
+        <div class="recap-name">🧑 ${f['Nom']||'?'} ${f['Profil']==='Enfant (- 8 ans)'?'<span style="background:#fef3c7;color:#92400e;font-size:12px;padding:2px 8px;border-radius:100px;font-weight:600">Enfant</span>':''}</div>
+        <div class="recap-age">${dt}</div>
+        <div class="recap-row"><span class="rlabel">Menu</span><span class="rval">${menuLabel}</span></div>
+        <div class="recap-row"><span class="rlabel">Accompagnement</span><span class="rval">${f['Accompagnement']||'—'}</span></div>
+        <div class="recap-row"><span class="rlabel">Boisson(s)</span><span class="rval">${f['Boissons']||'—'}</span></div>
+        <div class="recap-row"><span class="rlabel">Part de tarte</span><span class="rval">${f['Part de tarte']||'—'}</span></div>
+        ${f['Allergie']?`<div class="recap-row"><span class="rlabel">⚠️ Allergie</span><span class="rval" style="color:#dc2626">${f['Allergie']}</span></div>`:''}
+      </div>`;
+    });
+    document.getElementById('at-orders').innerHTML = ord || '<div style="text-align:center;padding:2rem;color:#78716c;font-size:14px">Aucune commande.</div>';
+  } catch(e) {
+    if (isLoginCheck) throw e;
+    document.getElementById('at-totals').innerHTML = '<div style="text-align:center;padding:2rem;color:#dc2626;font-size:14px">Erreur de chargement.</div>';
+    console.error(e);
+  }
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.style.display = 'none', 4000);
+}
+</script>
+</body>
+</html>
